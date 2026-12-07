@@ -33,7 +33,7 @@ on:
         required: true
         type: string
       runner:
-        description: The runner when not self-hosted (Frametop's build uses a Depot runner)
+        description: The runner when not self-hosted
         required: false
         type: string
         default: ubuntu-latest
