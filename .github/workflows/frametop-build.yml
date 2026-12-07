@@ -198,7 +198,6 @@ jobs:
       contents: read
     uses: ./.github/workflows/ci-archlinux.yml
     with:
-      runner: depot-ubuntu-24.04-8
       artifact_retention_days: 14
       release_commit: ${{ github.sha }}
       release_version: 2.0.1
@@ -209,7 +208,7 @@ jobs:
     needs:
       - windows
       - archlinux
-    runs-on: depot-ubuntu-24.04
+    runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
