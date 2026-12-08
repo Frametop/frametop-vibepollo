@@ -111,7 +111,10 @@ namespace frametop_hostin::capture {
     if (vk == VK_NUMLOCK) return 69;  // KEY_NUMLOCK
     if (vk == VK_SNAPSHOT) return 99;  // KEY_SYSRQ
     if (scan > 0xff) return 0;
-    if (extended) return find(extended_keys, scan);  // E0 2A and E0 36 are no keys: 0
+    // A low-level hook marks Right Shift extended (0x36 with LLKHF_EXTENDED), though it has no E0
+    // prefix: without this it maps to no key and is swallowed.
+    if (scan == 0x36 && vk == VK_RSHIFT) return 54;  // KEY_RIGHTSHIFT
+    if (extended) return find(extended_keys, scan);  // E0 2A (a fake Shift) is no key: 0
     if (scan >= 1 && scan <= 0x53) return std::uint16_t(scan);
     return find(plain_keys, scan);
   }
