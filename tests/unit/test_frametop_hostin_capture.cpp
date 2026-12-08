@@ -40,6 +40,8 @@ TEST(FrametopHostInputCapture, MapsScanCodesToEvdev) {
   EXPECT_EQ(key_code(0x1e, false, VK_A), KEY_A_CODE);
   EXPECT_EQ(key_code(0x2a, false, VK_LSHIFT), KEY_LEFTSHIFT);
   EXPECT_EQ(key_code(0x36, false, VK_RSHIFT), KEY_RIGHTSHIFT);
+  EXPECT_EQ(key_code(0x36, true, VK_RSHIFT), KEY_RIGHTSHIFT);  // as a low-level hook reports it
+  EXPECT_EQ(key_code(0x2a, true, VK_LSHIFT), 0);  // E0 2A: a fake Shift
   EXPECT_EQ(key_code(0x58, false, 0x7b), 88);  // F12
   EXPECT_EQ(key_code(0x1d, true, 0xa3), 97);  // right Ctrl
   EXPECT_EQ(key_code(0x5b, true, 0x5b), 125);  // left Windows key

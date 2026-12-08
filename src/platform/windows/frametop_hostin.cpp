@@ -100,6 +100,13 @@ namespace platf::frametop_hostin {
       return desktop;
     }
 
+    /// This thread's desktop is the user's ("Default"): hooks set here see the user's input.
+    bool thread_on_default_desktop() {
+      HDESK current = GetThreadDesktop(GetCurrentThreadId());  // not to be closed
+      wchar_t name[64] {};
+      return current && GetUserObjectInformationW(current, UOI_NAME, name, sizeof name - sizeof name[0], nullptr) && std::wstring_view {name} == L"Default";
+    }
+
     class capture_t;
     capture_t *the_capture = nullptr;  ///< the hooks' and window's, on the capture thread
 
@@ -383,16 +390,24 @@ namespace platf::frametop_hostin {
         CloseDesktop(desktop);
         return hook_e::hooked;
       }
+      // Already on the user's desktop (every take after the first): don't move. SetThreadDesktop
+      // with a new handle to it fails with ERROR_BUSY once the thread has had a window, which left
+      // every take after the first release failing until Sunshine restarted.
+      if (thread_on_default_desktop()) {
+        CloseDesktop(desktop);
+      }
       // A thread with no windows or hooks may move. Hooks set from any other desktop would see
       // none of the input, so not moving fails the take.
-      if (!SetThreadDesktop(desktop)) {
+      else if (!SetThreadDesktop(desktop)) {
         if (!hook_failure_logged_) log("couldn't move to the input desktop: "s + std::to_string(GetLastError()));
         hook_failure_logged_ = true;
         CloseDesktop(desktop);
         return hook_e::failed;
       }
-      if (desktop_ && desktop_ != desktop) CloseDesktop(desktop_);
-      desktop_ = desktop;
+      else {
+        if (desktop_ && desktop_ != desktop) CloseDesktop(desktop_);
+        desktop_ = desktop;
+      }
       const HINSTANCE module = GetModuleHandleW(nullptr);
       keyboard_hook_ = SetWindowsHookExW(WH_KEYBOARD_LL, keyboard_hook, module, 0);
       mouse_hook_ = SetWindowsHookExW(WH_MOUSE_LL, mouse_hook, module, 0);
